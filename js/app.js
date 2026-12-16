@@ -46,11 +46,8 @@
     document.querySelectorAll('.screen').forEach((s) => s.classList.remove('active'));
     $('screen-' + name).classList.add('active');
     if (name === 'select') {
-      // 제한 시간이 지나면 기본 프레임(첫 번째)으로 자동 완료
-      startTimer('select', C.SELECT_TIMEOUT_SEC, '초 후 자동으로 완료됩니다', () => {
-        selectFrame(0);
-        finishSelect();
-      });
+      // 제한 시간이 지나면 현재 선택된 프레임으로 자동 완료 (아무것도 안 눌렀으면 기본 = 첫 번째)
+      startTimer('select', C.SELECT_TIMEOUT_SEC, '초 후 자동으로 완료됩니다', finishSelect);
     } else if (name === 'result') {
       startTimer('result', C.RESULT_TIMEOUT_SEC, '초 후 처음 화면으로 돌아갑니다', resetToStart);
     } else {

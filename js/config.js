@@ -5,7 +5,7 @@ window.APP_CONFIG = {
   SHOT_COUNT: 4,
   SHOT_INTERVAL_SEC: 3,    // 한 장당 카운트다운
   DONE_SHOW_MS: 2000,      // 촬영 완료 이미지 표시 시간
-  SELECT_TIMEOUT_SEC: 30,  // 프레임 선택 제한 시간 → 지나면 기본 프레임으로 자동 완료
+  SELECT_TIMEOUT_SEC: 30,  // 프레임 선택 제한 시간 → 지나면 현재 선택된 프레임으로 자동 완료
   RESULT_TIMEOUT_SEC: 60,  // 결과 화면 표시 시간 → 지나면 처음으로
   // (두 타이머 모두 화면을 터치해도 연장되지 않음)
 

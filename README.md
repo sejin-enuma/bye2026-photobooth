@@ -1,6 +1,6 @@
 # Photo Booth (GOODBYE 2026, HELLO 2027)
 
-An iPad four-cut photo web app. Start → 4 automatic shots, 3 seconds apart → done image (2 seconds) → choose a frame (auto-completes with frame_1 after 30 seconds) → Done → finished image + QR code → scan the QR code on a phone to save the image.
+An iPad four-cut photo web app. Start → 4 automatic shots, 3 seconds apart → done image (2 seconds) → choose a frame (auto-completes with the selected frame after 30 seconds) → Done → finished image + QR code → scan the QR code on a phone to save the image.
 
 ```
 iPad (GitHub Pages) ──POST image──▶ Apps Script ──▶ Google Drive folder
@@ -52,7 +52,7 @@ Phone (view.html)  ──GET ?id=──────▶ Apps Script ──▶ ret
 ## Settings (`js/config.js`)
 - `SHOT_INTERVAL_SEC`: countdown per shot (default 3 seconds)
 - `FRAMES`: list of frames (shown in order, the first is the default)
-- `SELECT_TIMEOUT_SEC`: frame selection time limit. When it runs out, it completes automatically with the default frame (default 30 seconds)
+- `SELECT_TIMEOUT_SEC`: frame selection time limit. When it runs out, it completes automatically with the selected frame (frame_1 if none was picked) (default 30 seconds)
 - `RESULT_TIMEOUT_SEC`: how long the result screen shows before returning to start (default 60 seconds)
 - Neither timer is extended by touching the screen.
 - `SLOTS`: photo positions in the frame. Re-measure these if the frame image changes.
