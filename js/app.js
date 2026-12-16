@@ -12,46 +12,58 @@
     flash: $('flash'),
     shotLabel: $('shot-label'),
     thumbs: [...document.querySelectorAll('#thumbs .thumb')],
-    btnNext: $('btn-next'),
+    doneOverlay: $('done-overlay'),
+    selectPreview: $('select-preview'),
+    frameOptions: $('frame-options'),
+    btnDone: $('btn-done'),
     resultImg: $('result-img'),
     qrLoading: $('qr-loading'),
     qr: $('qr'),
     qrText: $('qr-text'),
     btnRetry: $('btn-retry'),
     btnHome: $('btn-home'),
-    idleText: $('idle-text'),
   };
 
   let stream = null;       // 카메라 스트림은 한 번 열면 계속 유지 (권한 재요청 방지)
   let shots = [];          // 촬영된 사진 canvas 4장
   let session = 0;         // 처음으로 돌아가면 증가 → 진행 중이던 비동기 작업 무효화
+  let selectedFrame = 0;
   let resultBlob = null;
   let resultUrl = null;
-  let idleTimer = null;
   let idleTick = null;
+  let idleScreen = null;
 
-  const frameImg = new Image();
-  frameImg.src = 'assets/frame.png';
-  const frameReady = frameImg.decode().catch(() => {});
+  // ---------- 이미지 미리 불러오기 ----------
+  const loadImg = (src) => {
+    const img = new Image();
+    img.src = src;
+    return { img, ready: img.decode().catch(() => {}) };
+  };
+  const frames = C.FRAMES.map(loadImg);
+  loadImg(C.DONE_IMAGE);
 
   // ---------- 화면 전환 ----------
   function show(name) {
     document.querySelectorAll('.screen').forEach((s) => s.classList.remove('active'));
     $('screen-' + name).classList.add('active');
+    if (name === 'select' || name === 'result') startIdle(name);
+    else stopIdle();
   }
 
   function resetToStart() {
     session++;
     stopIdle();
     shots = [];
+    selectedFrame = 0;
     resultBlob = null;
     if (resultUrl) URL.revokeObjectURL(resultUrl);
     resultUrl = null;
     els.resultImg.removeAttribute('src');
     els.countdown.textContent = '';
-    els.btnNext.hidden = true;
+    els.doneOverlay.hidden = true;
     els.thumbs.forEach((t) => { t.style.backgroundImage = ''; t.className = 'thumb'; });
     els.btnStart.disabled = false;
+    els.btnDone.disabled = false;
     show('start');
   }
 
@@ -64,7 +76,6 @@
     });
     els.video.srcObject = stream;
     await els.video.play();
-    // 첫 프레임 크기가 잡힐 때까지 대기
     if (!els.video.videoWidth) {
       await new Promise((r) => els.video.addEventListener('loadedmetadata', r, { once: true }));
     }
@@ -163,31 +174,76 @@
       t.style.backgroundImage = `url(${shot.toDataURL('image/jpeg', 0.6)})`;
       await sleep(600);
     }
+    if (my !== session) return;
 
+    // 촬영 완료 이미지 → 프레임 선택 화면
     els.shotLabel.textContent = '완료!';
-    els.btnNext.hidden = false;
+    els.doneOverlay.hidden = false;
+    await sleep(C.DONE_SHOW_MS);
+    if (my !== session) return;
+    els.doneOverlay.hidden = true;
+    await openSelect();
   }
 
   // ---------- 합성 ----------
-  async function compose() {
-    await frameReady;
+  // 지정한 캔버스 크기에 맞춰 사진 4장 + 프레임을 그린다
+  function drawComposite(canvas, frameIndex) {
     const { width, height } = C.FRAME;
-    const c = $('work');
-    c.width = width;
-    c.height = height;
-    const ctx = c.getContext('2d');
+    const s = canvas.width / width;
+    const ctx = canvas.getContext('2d');
     ctx.fillStyle = '#fff';
-    ctx.fillRect(0, 0, width, height);
+    ctx.fillRect(0, 0, canvas.width, canvas.height);
     ctx.imageSmoothingQuality = 'high';
-
     C.SLOTS.forEach((slot, i) => {
       const img = shots[i];
       if (!img) return;
       // 슬롯 경계 틈 방지를 위해 2px 여유
-      ctx.drawImage(img, slot.x - 2, slot.y - 2, slot.w + 4, slot.h + 4);
+      ctx.drawImage(img, (slot.x - 2) * s, (slot.y - 2) * s, (slot.w + 4) * s, (slot.h + 4) * s);
     });
-    ctx.drawImage(frameImg, 0, 0, width, height);
+    ctx.drawImage(frames[frameIndex].img, 0, 0, canvas.width, canvas.height);
+  }
 
+  function sizeCanvas(canvas, w) {
+    canvas.width = Math.round(w);
+    canvas.height = Math.round(w * C.FRAME.height / C.FRAME.width);
+  }
+
+  // ---------- 프레임 선택 ----------
+  async function openSelect() {
+    const my = session;
+    await Promise.all(frames.map((f) => f.ready));
+    if (my !== session) return;
+
+    selectedFrame = 0;
+    els.frameOptions.innerHTML = '';
+    C.FRAMES.forEach((_, i) => {
+      const btn = document.createElement('button');
+      btn.className = 'frame-option';
+      const cv = document.createElement('canvas');
+      sizeCanvas(cv, 240);
+      drawComposite(cv, i);
+      const label = document.createElement('span');
+      label.textContent = `프레임 ${i + 1}`;
+      btn.append(cv, label);
+      btn.addEventListener('click', () => selectFrame(i));
+      els.frameOptions.appendChild(btn);
+    });
+
+    sizeCanvas(els.selectPreview, 1040); // 미리보기는 절반 해상도
+    selectFrame(0);
+    show('select');
+  }
+
+  function selectFrame(i) {
+    selectedFrame = i;
+    [...els.frameOptions.children].forEach((b, k) => b.classList.toggle('selected', k === i));
+    drawComposite(els.selectPreview, i);
+  }
+
+  function composeFinal() {
+    const c = $('work');
+    sizeCanvas(c, C.FRAME.width);
+    drawComposite(c, selectedFrame);
     return new Promise((r) => c.toBlob(r, 'image/jpeg', C.JPEG_QUALITY));
   }
 
@@ -233,6 +289,7 @@
       const id = await upload(resultBlob);
       if (my !== session) return;
       const viewUrl = new URL('view.html', location.href);
+      viewUrl.search = '';
       viewUrl.searchParams.set('id', id);
       renderQr(viewUrl.toString());
       els.qrLoading.hidden = true;
@@ -249,26 +306,31 @@
     }
   }
 
-  // ---------- 결과 화면 무조작 타이머 ----------
-  function startIdle() {
+  // ---------- 무조작 타이머 (프레임 선택·결과 화면) ----------
+  function startIdle(name) {
     stopIdle();
+    idleScreen = name;
+    const label = $('screen-' + name).querySelector('[data-idle]');
     let left = C.IDLE_RESET_SEC;
-    const render = () => { els.idleText.textContent = `${left}초 후 처음 화면으로 돌아갑니다`; };
+    const render = () => { if (label) label.textContent = `${left}초 후 처음 화면으로 돌아갑니다`; };
     render();
     idleTick = setInterval(() => {
       left--;
       if (left <= 0) { resetToStart(); return; }
       render();
     }, 1000);
-    idleTimer = true;
   }
   function stopIdle() {
     clearInterval(idleTick);
     idleTick = null;
-    idleTimer = null;
-    els.idleText.textContent = '';
+    idleScreen = null;
+    document.querySelectorAll('[data-idle]').forEach((el) => { el.textContent = ''; });
   }
-  $('screen-result').addEventListener('pointerdown', () => { if (idleTimer) startIdle(); });
+  ['select', 'result'].forEach((name) => {
+    $('screen-' + name).addEventListener('pointerdown', () => {
+      if (idleScreen === name) startIdle(name);
+    });
+  });
 
   // ---------- 이벤트 ----------
   els.btnStart.addEventListener('click', async () => {
@@ -286,17 +348,19 @@
     }
   });
 
-  els.btnNext.addEventListener('click', async () => {
-    els.btnNext.disabled = true;
-    resultBlob = await compose();
-    els.btnNext.disabled = false;
+  els.btnDone.addEventListener('click', async () => {
+    els.btnDone.disabled = true;
+    const my = session;
+    resultBlob = await composeFinal();
+    if (my !== session) return;
+    els.btnDone.disabled = false;
     resultUrl = URL.createObjectURL(resultBlob);
     els.resultImg.src = resultUrl;
     show('result');
-    startIdle();
     uploadAndShowQr();
   });
 
+  document.querySelectorAll('[data-action="home"]').forEach((b) => b.addEventListener('click', resetToStart));
   els.btnRetry.addEventListener('click', uploadAndShowQr);
   els.btnHome.addEventListener('click', resetToStart);
 })();

@@ -143,6 +143,64 @@ h1 { font-size: 96px; font-weight: 800; letter-spacing: 0.06em; margin-bottom: 4
 .result-side .btn-ghost { font-size: clamp(16px, 2vw, 20px); padding: 12px 32px; white-space: nowrap; }
 .idle-text { text-align: center; word-break: keep-all; }
 
+/* 뒤로 가기 (좌상단) */
+.btn-back {
+  position: absolute;
+  top: calc(env(safe-area-inset-top) + 20px);
+  left: calc(env(safe-area-inset-left) + 20px);
+  z-index: 10;
+  width: 64px;
+  height: 64px;
+  border-radius: 50%;
+  border: 2px solid #fff;
+  background: rgba(0, 0, 0, 0.5);
+  color: #fff;
+  font-size: 30px;
+  line-height: 1;
+  cursor: pointer;
+}
+.btn-back:active { background: #333; }
+
+/* 촬영 완료 이미지 */
+.done-overlay {
+  position: absolute;
+  inset: 0;
+  z-index: 20;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: rgba(0, 0, 0, 0.75);
+  animation: pop 0.3s ease-out;
+}
+.done-overlay img { width: min(60vw, 560px); height: auto; }
+@keyframes pop { from { opacity: 0; transform: scale(0.9); } to { opacity: 1; transform: scale(1); } }
+
+/* 프레임 선택 */
+.side-title { font-size: clamp(20px, 2.6vw, 28px); font-weight: 700; letter-spacing: 0.06em; }
+.frame-options {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 10px;
+  width: 100%;
+}
+.frame-option {
+  padding: 0;
+  border: 3px solid transparent;
+  background: none;
+  cursor: pointer;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+  color: #888;
+  font: inherit;
+  font-size: 14px;
+}
+.frame-option canvas { width: 100%; height: auto; display: block; border: 3px solid #333; }
+.frame-option.selected { color: #fff; font-weight: 700; }
+.frame-option.selected canvas { border-color: #fff; }
+#btn-done { width: 100%; padding: 18px 0; }
+
 /* 세로 화면 */
 @media (orientation: portrait) {
   .shoot-layout { flex-direction: column; gap: 4vh; }
