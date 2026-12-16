@@ -4,8 +4,10 @@ window.APP_CONFIG = {
 
   SHOT_COUNT: 4,
   SHOT_INTERVAL_SEC: 3,    // 한 장당 카운트다운
-  DONE_SHOW_MS: 1000,      // 촬영 완료 이미지 표시 시간
-  IDLE_RESET_SEC: 60,      // 프레임 선택·결과 화면에서 무조작 시 처음으로
+  DONE_SHOW_MS: 2000,      // 촬영 완료 이미지 표시 시간
+  SELECT_TIMEOUT_SEC: 30,  // 프레임 선택 제한 시간 → 지나면 기본 프레임으로 자동 완료
+  RESULT_TIMEOUT_SEC: 60,  // 결과 화면 표시 시간 → 지나면 처음으로
+  // (두 타이머 모두 화면을 터치해도 연장되지 않음)
 
   DONE_IMAGE: 'assets/done.png',
 
@@ -14,6 +16,7 @@ window.APP_CONFIG = {
     'assets/frame_1.png',
     'assets/frame_2.png',
     'assets/frame_3.png',
+    'assets/frame_4.png',
   ],
   FRAME: { width: 2080, height: 3048 },
   SLOTS: [

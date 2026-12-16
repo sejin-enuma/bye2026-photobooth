@@ -179,26 +179,49 @@ h1 { font-size: 96px; font-weight: 800; letter-spacing: 0.06em; margin-bottom: 4
 .side-title { font-size: clamp(20px, 2.6vw, 28px); font-weight: 700; letter-spacing: 0.06em; }
 .frame-options {
   display: grid;
-  grid-template-columns: repeat(3, 1fr);
-  gap: 10px;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 12px;
   width: 100%;
 }
 .frame-option {
+  position: relative;
   padding: 0;
-  border: 3px solid transparent;
+  border: none;
   background: none;
   cursor: pointer;
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  gap: 6px;
-  color: #888;
-  font: inherit;
-  font-size: 14px;
+  display: block;
 }
-.frame-option canvas { width: 100%; height: auto; display: block; border: 3px solid #333; }
-.frame-option.selected { color: #fff; font-weight: 700; }
-.frame-option.selected canvas { border-color: #fff; }
+.frame-option canvas { width: 100%; height: auto; display: block; }
+/* 선택 표시: 검은 반투명 레이어 + 체크 */
+.frame-option::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: rgba(0, 0, 0, 0.55);
+  opacity: 0;
+  transition: opacity 0.15s;
+}
+.frame-option.selected::after { opacity: 1; }
+.frame-check {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  z-index: 1;
+  width: 44%;
+  max-width: 64px;
+  aspect-ratio: 1;
+  transform: translate(-50%, -50%);
+  border-radius: 50%;
+  background: #fff;
+  color: #000;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  opacity: 0;
+  transition: opacity 0.15s;
+}
+.frame-check svg { width: 62%; height: 62%; }
+.frame-option.selected .frame-check { opacity: 1; }
 #btn-done { width: 100%; padding: 18px 0; }
 
 /* 세로 화면 */

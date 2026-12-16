@@ -30,8 +30,7 @@
   let selectedFrame = 0;
   let resultBlob = null;
   let resultUrl = null;
-  let idleTick = null;
-  let idleScreen = null;
+  let timerTick = null;
 
   // ---------- 이미지 미리 불러오기 ----------
   const loadImg = (src) => {
@@ -46,13 +45,22 @@
   function show(name) {
     document.querySelectorAll('.screen').forEach((s) => s.classList.remove('active'));
     $('screen-' + name).classList.add('active');
-    if (name === 'select' || name === 'result') startIdle(name);
-    else stopIdle();
+    if (name === 'select') {
+      // 제한 시간이 지나면 기본 프레임(첫 번째)으로 자동 완료
+      startTimer('select', C.SELECT_TIMEOUT_SEC, '초 후 자동으로 완료됩니다', () => {
+        selectFrame(0);
+        finishSelect();
+      });
+    } else if (name === 'result') {
+      startTimer('result', C.RESULT_TIMEOUT_SEC, '초 후 처음 화면으로 돌아갑니다', resetToStart);
+    } else {
+      stopTimer();
+    }
   }
 
   function resetToStart() {
     session++;
-    stopIdle();
+    stopTimer();
     shots = [];
     selectedFrame = 0;
     resultBlob = null;
@@ -222,9 +230,11 @@
       const cv = document.createElement('canvas');
       sizeCanvas(cv, 240);
       drawComposite(cv, i);
-      const label = document.createElement('span');
-      label.textContent = `프레임 ${i + 1}`;
-      btn.append(cv, label);
+      btn.setAttribute('aria-label', `프레임 ${i + 1}`);
+      const check = document.createElement('span');
+      check.className = 'frame-check';
+      check.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+      btn.append(cv, check);
       btn.addEventListener('click', () => selectFrame(i));
       els.frameOptions.appendChild(btn);
     });
@@ -306,31 +316,25 @@
     }
   }
 
-  // ---------- 무조작 타이머 (프레임 선택·결과 화면) ----------
-  function startIdle(name) {
-    stopIdle();
-    idleScreen = name;
+  // ---------- 화면 제한 시간 (프레임 선택·결과 화면) ----------
+  // 화면 진입 시 한 번 시작되고, 터치해도 연장되지 않는다.
+  function startTimer(name, seconds, suffix, onExpire) {
+    stopTimer();
     const label = $('screen-' + name).querySelector('[data-idle]');
-    let left = C.IDLE_RESET_SEC;
-    const render = () => { if (label) label.textContent = `${left}초 후 처음 화면으로 돌아갑니다`; };
-    render();
-    idleTick = setInterval(() => {
-      left--;
-      if (left <= 0) { resetToStart(); return; }
-      render();
-    }, 1000);
+    const endAt = Date.now() + seconds * 1000;
+    const tick = () => {
+      const left = Math.max(0, Math.ceil((endAt - Date.now()) / 1000));
+      if (label) label.textContent = `${left}${suffix}`;
+      if (left <= 0) { stopTimer(); onExpire(); }
+    };
+    tick();
+    timerTick = setInterval(tick, 250);
   }
-  function stopIdle() {
-    clearInterval(idleTick);
-    idleTick = null;
-    idleScreen = null;
+  function stopTimer() {
+    clearInterval(timerTick);
+    timerTick = null;
     document.querySelectorAll('[data-idle]').forEach((el) => { el.textContent = ''; });
   }
-  ['select', 'result'].forEach((name) => {
-    $('screen-' + name).addEventListener('pointerdown', () => {
-      if (idleScreen === name) startIdle(name);
-    });
-  });
 
   // ---------- 이벤트 ----------
   els.btnStart.addEventListener('click', async () => {
@@ -348,8 +352,11 @@
     }
   });
 
-  els.btnDone.addEventListener('click', async () => {
+  // [완료] 버튼 또는 제한 시간 만료 시
+  async function finishSelect() {
+    if (els.btnDone.disabled) return; // 중복 실행 방지
     els.btnDone.disabled = true;
+    stopTimer();
     const my = session;
     resultBlob = await composeFinal();
     if (my !== session) return;
@@ -358,7 +365,9 @@
     els.resultImg.src = resultUrl;
     show('result');
     uploadAndShowQr();
-  });
+  }
+
+  els.btnDone.addEventListener('click', finishSelect);
 
   document.querySelectorAll('[data-action="home"]').forEach((b) => b.addEventListener('click', resetToStart));
   els.btnRetry.addEventListener('click', uploadAndShowQr);

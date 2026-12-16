@@ -1,6 +1,6 @@
 # Photo Booth (GOODBYE 2026, HELLO 2027)
 
-An iPad four-cut photo web app. Start → 4 automatic shots, 3 seconds apart → done image (1 second) → choose a frame → Done → finished image + QR code → scan the QR code on a phone to save the image.
+An iPad four-cut photo web app. Start → 4 automatic shots, 3 seconds apart → done image (2 seconds) → choose a frame (auto-completes with frame_1 after 30 seconds) → Done → finished image + QR code → scan the QR code on a phone to save the image.
 
 ```
 iPad (GitHub Pages) ──POST image──▶ Apps Script ──▶ Google Drive folder
@@ -14,7 +14,7 @@ Phone (view.html)  ──GET ?id=──────▶ Apps Script ──▶ ret
 | `index.html`, `css/style.css`, `js/app.js` | iPad app |
 | `view.html` | Save page for phones (where the QR code leads) |
 | `js/config.js` | Apps Script URL, shooting interval, frame slot coordinates |
-| `assets/frame_1~3.png` | Frames (2080×3048, slots are transparent, frame_1 is the default) |
+| `assets/frame_1~4.png` | Frames (2080×3048, slots are transparent, frame_1 is the default) |
 | `assets/done.png` | Image shown when shooting finishes |
 | `apps-script/Code.gs` | Backend (Drive storage/lookup) |
 
@@ -52,7 +52,9 @@ Phone (view.html)  ──GET ?id=──────▶ Apps Script ──▶ ret
 ## Settings (`js/config.js`)
 - `SHOT_INTERVAL_SEC`: countdown per shot (default 3 seconds)
 - `FRAMES`: list of frames (shown in order, the first is the default)
-- `IDLE_RESET_SEC`: how long the frame selection and result screens can sit untouched before returning to start (default 60 seconds)
+- `SELECT_TIMEOUT_SEC`: frame selection time limit. When it runs out, it completes automatically with the default frame (default 30 seconds)
+- `RESULT_TIMEOUT_SEC`: how long the result screen shows before returning to start (default 60 seconds)
+- Neither timer is extended by touching the screen.
 - `SLOTS`: photo positions in the frame. Re-measure these if the frame image changes.
 
 If `APPS_SCRIPT_URL` isn't set, the app runs in **demo mode** without uploading.
