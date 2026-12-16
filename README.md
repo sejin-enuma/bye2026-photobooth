@@ -49,7 +49,7 @@ Phone (view.html)  ──GET ?id=──────▶ Apps Script ──▶ ret
 - Settings → Display & Brightness → Auto-Lock **Never**.
 
 ## Settings (`js/config.js`)
-- `SHOT_INTERVAL_SEC`: countdown per shot (default 10 seconds)
+- `SHOT_INTERVAL_SEC`: countdown per shot (default 5 seconds)
 - `IDLE_RESET_SEC`: how long the result screen can sit untouched before returning to start (default 60 seconds)
 - `SLOTS`: photo positions in the frame. Re-measure these if the frame image changes.
 

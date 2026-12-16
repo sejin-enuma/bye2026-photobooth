@@ -60,9 +60,9 @@ h1 { font-size: 96px; font-weight: 800; letter-spacing: 0.06em; margin-bottom: 4
 }
 .preview {
   position: relative;
-  height: 90vh;
+  width: min(60vw, 90vh * 3 / 4);
   aspect-ratio: 3 / 4;
-  max-width: 60vw;
+  flex-shrink: 0;
   background: #111;
   overflow: hidden;
 }
@@ -99,12 +99,11 @@ h1 { font-size: 96px; font-weight: 800; letter-spacing: 0.06em; margin-bottom: 4
   flex-direction: column;
   align-items: center;
   gap: 32px;
-  min-width: 260px;
 }
-.shot-label { font-size: 40px; font-weight: 700; letter-spacing: 0.1em; }
+.shot-label { font-size: 40px; font-weight: 700; letter-spacing: 0.1em; white-space: nowrap; }
 .thumbs {
   display: grid;
-  grid-template-columns: repeat(2, 120px);
+  grid-template-columns: repeat(2, min(120px, 13vw));
   gap: 10px;
 }
 .thumb {
@@ -117,10 +116,9 @@ h1 { font-size: 96px; font-weight: 800; letter-spacing: 0.06em; margin-bottom: 4
 
 /* 3. 결과 */
 .result-img {
-  height: 92vh;
-  max-width: 60vw;
+  width: min(58vw, 92vh * 2080 / 3048);
   aspect-ratio: 2080 / 3048;
-  object-fit: contain;
+  flex-shrink: 0;
   background: #111;
 }
 .result-side {
@@ -128,19 +126,34 @@ h1 { font-size: 96px; font-weight: 800; letter-spacing: 0.06em; margin-bottom: 4
   flex-direction: column;
   align-items: center;
   gap: 24px;
-  min-width: 300px;
+  width: min(320px, 32vw);
 }
 .qr-box {
-  width: 300px;
-  height: 300px;
+  width: 100%;
+  max-width: 300px;
+  aspect-ratio: 1;
   background: #fff;
   display: flex;
   align-items: center;
   justify-content: center;
-  padding: 16px;
+  padding: 5%;
 }
 .qr, .qr svg { width: 100%; height: 100%; display: block; }
-.qr-text { font-size: 22px; text-align: center; line-height: 1.5; max-width: 320px; }
+.qr-text { font-size: clamp(16px, 2.4vw, 22px); text-align: center; line-height: 1.5; word-break: keep-all; }
+.result-side .btn-ghost { font-size: clamp(16px, 2vw, 20px); padding: 12px 32px; white-space: nowrap; }
+.idle-text { text-align: center; word-break: keep-all; }
+
+/* 세로 화면 */
+@media (orientation: portrait) {
+  .shoot-layout { flex-direction: column; gap: 4vh; }
+  .preview { width: min(84vw, 68vh * 3 / 4); }
+  .shoot-side { flex-direction: row; gap: 5vw; }
+  .thumbs { grid-template-columns: repeat(4, min(72px, 9vw)); gap: 8px; }
+
+  .result-layout { gap: 4vw; padding: 4vh 4vw; }
+  .result-img { width: min(56vw, 92vh * 2080 / 3048); }
+  .result-side { width: 32vw; gap: 18px; }
+}
 .idle-text { font-size: 14px; color: #666; min-height: 1em; }
 
 .spinner {
