@@ -9,7 +9,7 @@
  */
 
 // 사진을 저장할 Drive 폴더 ID (폴더 URL의 /folders/ 뒤 부분)
-const FOLDER_ID = 'PASTE_DRIVE_FOLDER_ID_HERE';
+const FOLDER_ID = '1orV6TxQ5RfVFK1wnI_AgG2NRCWYd9zLa';
 
 const MAX_BYTES = 15 * 1024 * 1024; // 15MB
 

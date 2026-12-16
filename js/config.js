@@ -1,6 +1,6 @@
 // 배포 후 Apps Script 웹 앱 URL을 여기에 넣으세요 (…/exec 로 끝나는 주소)
 window.APP_CONFIG = {
-  APPS_SCRIPT_URL: 'PASTE_APPS_SCRIPT_WEB_APP_URL_HERE',
+  APPS_SCRIPT_URL: 'https://script.google.com/macros/s/AKfycbyGtl2T7lHMaITzRt2LrWwEcyCeDF4DNwpXaX1adHn8mm49P2bCVQEg9ddgWkj6Iu31rg/exec',
 
   SHOT_COUNT: 4,
   SHOT_INTERVAL_SEC: 10,   // 한 장당 카운트다운
