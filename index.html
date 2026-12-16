@@ -1,0 +1,62 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black">
+  <title>Photo Booth</title>
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+  <!-- 1. 시작 -->
+  <section id="screen-start" class="screen active">
+    <p class="eyebrow">GOODBYE 2026, HELLO 2027</p>
+    <h1>PHOTO BOOTH</h1>
+    <button id="btn-start" class="btn btn-primary">시작</button>
+    <p id="start-error" class="error" hidden></p>
+  </section>
+
+  <!-- 2. 촬영 -->
+  <section id="screen-shoot" class="screen">
+    <div class="shoot-layout">
+      <div class="preview">
+        <video id="video" autoplay playsinline muted></video>
+        <div id="countdown" class="countdown"></div>
+        <div id="flash" class="flash"></div>
+      </div>
+      <aside class="shoot-side">
+        <p id="shot-label" class="shot-label">1 / 4</p>
+        <div id="thumbs" class="thumbs">
+          <div class="thumb"></div><div class="thumb"></div>
+          <div class="thumb"></div><div class="thumb"></div>
+        </div>
+        <button id="btn-next" class="btn btn-primary" hidden>다음</button>
+      </aside>
+    </div>
+  </section>
+
+  <!-- 3. 결과 -->
+  <section id="screen-result" class="screen">
+    <div class="result-layout">
+      <img id="result-img" class="result-img" alt="완성된 사진">
+      <aside class="result-side">
+        <div id="qr-box" class="qr-box">
+          <div id="qr-loading" class="qr-loading"><span class="spinner"></span></div>
+          <div id="qr" class="qr" hidden></div>
+        </div>
+        <p id="qr-text" class="qr-text">사진을 저장하는 중…</p>
+        <button id="btn-retry" class="btn btn-ghost" hidden>다시 시도</button>
+        <button id="btn-home" class="btn btn-ghost">처음으로</button>
+        <p id="idle-text" class="idle-text"></p>
+      </aside>
+    </div>
+  </section>
+
+  <canvas id="work" hidden></canvas>
+  <script src="vendor/qrcode.js"></script>
+  <script src="js/config.js"></script>
+  <script src="js/app.js"></script>
+</body>
+</html>

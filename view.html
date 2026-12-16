@@ -1,0 +1,91 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="robots" content="noindex">
+  <title>내 사진</title>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      min-height: 100vh;
+      background: #000;
+      color: #fff;
+      font-family: -apple-system, BlinkMacSystemFont, "Apple SD Gothic Neo", "Helvetica Neue", sans-serif;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 20px;
+      padding: 24px 20px calc(32px + env(safe-area-inset-bottom));
+    }
+    h1 { font-size: 14px; letter-spacing: 0.3em; color: #888; font-weight: 600; }
+    #photo { width: 100%; max-width: 480px; display: block; background: #111; }
+    #photo[hidden] { display: none; }
+    button {
+      font: inherit; font-size: 18px; font-weight: 600;
+      width: 100%; max-width: 480px; padding: 18px;
+      border-radius: 999px; border: 2px solid #fff;
+      background: #fff; color: #000;
+    }
+    button:active { background: #ccc; }
+    .hint { font-size: 14px; color: #888; text-align: center; line-height: 1.6; }
+    .status { margin-top: 30vh; font-size: 16px; color: #aaa; text-align: center; line-height: 1.6; }
+  </style>
+</head>
+<body>
+  <h1>GOODBYE 2026, HELLO 2027</h1>
+  <p id="status" class="status">사진을 불러오는 중…</p>
+  <img id="photo" alt="사진" hidden>
+  <button id="save" hidden>사진 저장하기</button>
+  <p id="hint" class="hint" hidden>버튼이 안 되면 사진을 길게 눌러<br>‘사진 앱에 저장’을 선택하세요.</p>
+
+  <script src="js/config.js"></script>
+  <script>
+    (async () => {
+      const $ = (id) => document.getElementById(id);
+      const id = new URLSearchParams(location.search).get('id');
+      const fail = (msg) => { $('status').textContent = msg; };
+
+      if (!id) return fail('잘못된 링크예요.');
+      let blob;
+      try {
+        if (id === 'DEMO') {
+          blob = await (await fetch('assets/frame.png')).blob();
+        } else {
+          const url = new URL(APP_CONFIG.APPS_SCRIPT_URL);
+          url.searchParams.set('id', id);
+          const json = await (await fetch(url)).json();
+          if (!json.ok) throw new Error(json.error);
+          const bytes = Uint8Array.from(atob(json.data), (c) => c.charCodeAt(0));
+          blob = new Blob([bytes], { type: json.mime || 'image/jpeg' });
+        }
+      } catch (e) {
+        console.error(e);
+        return fail('사진을 불러오지 못했어요.\n잠시 후 다시 시도해 주세요.');
+      }
+
+      const filename = 'goodbye2026.jpg';
+      const objectUrl = URL.createObjectURL(blob);
+      $('photo').src = objectUrl;
+      $('photo').hidden = false;
+      $('status').remove();
+      $('save').hidden = false;
+      $('hint').hidden = false;
+
+      $('save').addEventListener('click', async () => {
+        const file = new File([blob], filename, { type: blob.type });
+        if (navigator.canShare && navigator.canShare({ files: [file] })) {
+          try { await navigator.share({ files: [file] }); } catch (_) { /* 사용자가 취소 */ }
+          return;
+        }
+        const a = document.createElement('a');
+        a.href = objectUrl;
+        a.download = filename;
+        document.body.appendChild(a);
+        a.click();
+        a.remove();
+      });
+    })();
+  </script>
+</body>
+</html>
