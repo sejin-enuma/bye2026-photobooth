@@ -14,7 +14,7 @@ window.APP_CONFIG = {
   // 프레임 목록 (순서대로 표시, 첫 번째가 기본 선택). 모두 2080x3048, 슬롯 위치 동일
   FRAMES: [
     'assets/frame_1.png',
-    'assets/frame_2.png',
+    'assets/frame_2.png?v=2',
     'assets/frame_3.png',
     'assets/frame_4.png',
   ],
